@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оставьте отзыв пж</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #111111;
+      border: 1px solid #333333;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: 26px;
+      color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      text-align: left;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    th, td {
+      border: 1px solid #9ca3af;
+      padding: 12px;
+      vertical-align: top;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    th {
+      width: 34%;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    textarea {
+      width: 100%;
+      height: 96px;
+      border: 1px solid #6b7280;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      box-sizing: border-box;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    textarea::placeholder {
+      color: #4b5563;
+    }
+
+    .stars-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zero-btn {
+      background: #ffffff;
+      border: 1px solid #000000;
+      color: #000000;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .zero-btn.active {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .stars {
+      display: inline-flex;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .star {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px #000000;
+      transition: transform 0.1s ease, color 0.15s ease;
+    }
+
+    .star:hover {
+      transform: scale(1.12);
+    }
+
+    .star.filled {
+      color: #facc15;
+      -webkit-text-stroke: 1px #ca8a04;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #000000;
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #e5e7eb;
+    }
+
+    #result {
+      display: none;
+    }
+
+    .roast {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .gif-box img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="form-block">
+      <h1>Оставьте отзыв пж</h1>
+
+      <table>
+        <tr>
+          <th>Оценка (0–5)</th>
+          <td>
+            <div class="stars-wrap">
+              <button type="button" class="zero-btn active" id="zero-btn" title="Оценка 0">0</button>
+              <div class="stars" id="stars" aria-label="Рейтинг от 1 до 5">
+                <button type="button" class="star" data-val="1" aria-label="1 звезда">★</button>
+                <button type="button" class="star" data-val="2" aria-label="2 звезды">★</button>
+                <button type="button" class="star" data-val="3" aria-label="3 звезды">★</button>
+                <button type="button" class="star" data-val="4" aria-label="4 звезды">★</button>
+                <button type="button" class="star" data-val="5" aria-label="5 звёзд">★</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>Что захочешь</th>
+          <td>
+            <textarea id="review-input" placeholder="Пиши что угодно..."></textarea>
+          </td>
+        </tr>
+      </table>
+
+      <button type="button" class="submit-btn" id="submit-btn">Отправить отзыв</button>
+    </div>
+
+    <div id="result">
+      <div class="roast">Иди в сраку</div>
+      <div class="gif-box">
+        <img id="result-gif" src="https://media1.tenor.com/m/cQPrvHLjzG0AAAAd/neko-neco.gif" alt="Neco Arc gif">
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-audio" src="rick-astley-never-gonna-give-you-up_kwsOmkT.mp3" preload="auto" loop></audio>
+
+  <script>
+    const BOOST = 3.0; // 1.0 = обычно, 2.0–4.0 = жёсткий буст (возможен хрип)
+
+    const stars = Array.from(document.querySelectorAll('.star'));
+    const zeroBtn = document.getElementById('zero-btn');
+    const formBlock = document.getElementById('form-block');
+    const result = document.getElementById('result');
+    const gif = document.getElementById('result-gif');
+    const gifSrc = gif.src;
+    const audio = document.getElementById('bg-audio');
+
+    let audioCtx;
+    let gainNode;
+
+    function renderStars(value) {
+      stars.forEach((star) => {
+        const starVal = Number(star.dataset.val);
+        star.classList.toggle('filled', starVal <= value);
+      });
+      zeroBtn.classList.toggle('active', value === 0);
+    }
+
+    stars.forEach((star) => {
+      star.addEventListener('click', () => {
+        renderStars(Number(star.dataset.val));
+      });
+    });
+
+    zeroBtn.addEventListener('click', () => {
+      renderStars(0);
+    });
+
+    function playBoostedAudio() {
+      audio.volume = 1.0;
+      audio.currentTime = 0;
+
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          const source = audioCtx.createMediaElementSource(audio);
+          gainNode = audioCtx.createGain();
+          source.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        gainNode.gain.value = BOOST;
+      } catch (e) {
+        // Если Web Audio не сработает (например, на некоторых file://), просто сыграет обычный audio
+      }
+
+      audio.play().catch(() => {});
+    }
+
+    document.getElementById('submit-btn').addEventListener('click', () => {
+      formBlock.style.display = 'none';
+      result.style.display = 'block';
+      gif.src = '';
+      gif.src = gifSrc;
+      playBoostedAudio();
+    });
+  </script>
+</body>
+</html>
